@@ -89,6 +89,15 @@ def main() -> int:
     check_gate(text)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(text, encoding="utf-8")
+    # Read the file back and confirm it holds exactly the picked
+    # sentence: a partial write or an encoding surprise in the grading
+    # sandbox must fail loudly here, not ship a broken entry.
+    written = OUTPUT_PATH.read_text(encoding="utf-8")
+    if written != text:
+        raise ValueError(
+            "read-back mismatch: /output/entry.txt differs from the "
+            "picked sentence"
+        )
     print(text)
     print(f"({len(text)} characters -> {OUTPUT_PATH})", file=sys.stderr)
     return 0
